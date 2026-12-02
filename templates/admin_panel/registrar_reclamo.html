@@ -1,0 +1,82 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block title %}Registrar reclamo{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_reportes.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="informe" style="max-width: 720px">
+    <a href="{% url 'admin_reclamos' %}" class="informe-volver"><i class='bx bx-arrow-back' aria-hidden="true"></i> Volver a reclamos</a>
+    <header class="informe-cabecera">
+        <div>
+            <h1>Registrar reclamo</h1>
+            <p>Reclamo recibido por WhatsApp o en la tienda física. Queda abierto y la respuesta se comunica por el mismo canal.</p>
+        </div>
+    </header>
+
+    <form data-avisar-cambios method="post" data-validar>
+        {% csrf_token %}
+        <div data-resumen-errores hidden></div>
+
+        <section class="panel-informe">
+            <div class="campo mb-3" data-campo>
+                <label for="canal">Canal</label>
+                <select id="canal" name="canal" class="form-select" required data-msg-requerido="Elige el canal por el que llegó el reclamo.">
+                    <option value="">Selecciona el canal</option>
+                    {% for valor, nombre in form.CANALES %}
+                    <option value="{{ valor }}"{% if form.canal.value == valor %} selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+                {% include "partials/error_campo.html" with campo=form.canal %}
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-12 col-md campo" data-campo>
+                    <label for="nombre_contacto">Nombre de quien reclama</label>
+                    <input type="text" id="nombre_contacto" name="nombre_contacto" class="form-control" required
+                           maxlength="{{ form.NOMBRE_MAXIMO }}" value="{{ form.nombre_contacto.value|default:'' }}"
+                           data-msg-requerido="Escribe el nombre de quien reclama.">
+                    {% include "partials/error_campo.html" with campo=form.nombre_contacto %}
+                </div>
+                <div class="col-12 col-md campo" data-campo>
+                    <label for="contacto">Teléfono o correo</label>
+                    <input type="text" id="contacto" name="contacto" class="form-control" required
+                           maxlength="{{ form.CONTACTO_MAXIMO }}" value="{{ form.contacto.value|default:'' }}"
+                           placeholder="+56 9 1234 5678" data-msg-requerido="Escribe un teléfono o correo de contacto.">
+                    {% include "partials/error_campo.html" with campo=form.contacto %}
+                </div>
+            </div>
+
+            <div class="campo mb-3" data-campo>
+                <label for="venta">N.º de venta asociada (opcional)</label>
+                <input type="number" id="venta" name="venta" class="form-control" min="1" inputmode="numeric"
+                       value="{{ form.venta.value|default:'' }}" style="max-width: 200px">
+                {% include "partials/error_campo.html" with campo=form.venta %}
+            </div>
+
+            <div class="campo mb-3" data-campo>
+                <label for="asunto">Asunto</label>
+                <input type="text" id="asunto" name="asunto" class="form-control" required maxlength="{{ form.ASUNTO_MAXIMO }}"
+                       value="{{ form.asunto.value|default:'' }}" placeholder="Ej.: El producto llegó dañado"
+                       data-contador data-msg-requerido="Escribe el asunto del reclamo.">
+                {% include "partials/error_campo.html" with campo=form.asunto %}
+            </div>
+
+            <div class="campo mb-3" data-campo>
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" class="form-control" rows="6" required
+                          maxlength="{{ form.DESCRIPCION_MAXIMA }}" data-contador
+                          data-msg-requerido="Describe qué pasó.">{{ form.descripcion.value|default:'' }}</textarea>
+                {% include "partials/error_campo.html" with campo=form.descripcion %}
+            </div>
+
+            <button type="submit" class="boton boton--primario w-100 justify-content-center" data-texto-enviando="Guardando…">
+                Registrar reclamo
+            </button>
+        </section>
+    </form>
+</div>
+{% endblock %}

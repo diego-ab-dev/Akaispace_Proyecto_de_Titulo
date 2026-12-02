@@ -11,7 +11,7 @@ from .constants import REGIONES, REGIONES_CIUDADES
 from .correos import responder_a
 from .imagenes import LADO_MAXIMO, LADO_MAXIMO_PORTADA, optimizar_subida
 from .models import (Categoria, ConfiguracionSitio, Destacado, Devolucion, ImagenDevolucion, ImagenProducto,
-                     MovimientoCaja, Opinion, Producto, Usuario, youtube_embed_url)
+                     MovimientoCaja, Opinion, Producto, Reclamo, Usuario, Venta, youtube_embed_url)
 import logging
 import os
 import unicodedata
@@ -396,6 +396,46 @@ class ReclamoForm(forms.Form):
         'required': 'Describe qué pasó con tu compra.',
         'max_length': f'La descripción puede tener hasta {DESCRIPCION_MAXIMA} caracteres.',
     })
+
+
+class ReclamoPanelForm(ReclamoForm):
+    """Reclamo que llegó por WhatsApp o en la tienda física y lo registra un administrador."""
+    CANALES = [(valor, nombre) for valor, nombre in Reclamo.CANALES if valor != 'web']
+    CONTACTO_MAXIMO = Reclamo._meta.get_field('contacto').max_length
+    NOMBRE_MAXIMO = Reclamo._meta.get_field('nombre_contacto').max_length
+
+    canal = forms.ChoiceField(choices=CANALES, error_messages={
+        'required': 'Elige el canal por el que llegó el reclamo.',
+        'invalid_choice': 'Elige WhatsApp o tienda física.',
+    })
+    nombre_contacto = forms.CharField(max_length=NOMBRE_MAXIMO, error_messages={
+        'required': 'Escribe el nombre de quien reclama.',
+        'max_length': f'El nombre puede tener hasta {NOMBRE_MAXIMO} caracteres.',
+    })
+    contacto = forms.CharField(max_length=CONTACTO_MAXIMO, error_messages={
+        'required': 'Escribe un teléfono o correo de contacto.',
+        'max_length': f'El contacto puede tener hasta {CONTACTO_MAXIMO} caracteres.',
+    })
+    venta = forms.IntegerField(required=False, min_value=1, error_messages={
+        'invalid': 'Escribe solo el número de la venta.',
+        'min_value': 'Escribe solo el número de la venta.',
+    })
+    descripcion = forms.CharField(max_length=ReclamoForm.DESCRIPCION_MAXIMA, error_messages={
+        'required': 'Describe qué pasó.',
+        'max_length': f'La descripción puede tener hasta {ReclamoForm.DESCRIPCION_MAXIMA} caracteres.',
+    })
+
+    field_order = ['canal', 'nombre_contacto', 'contacto', 'venta', 'asunto', 'descripcion']
+
+    def clean_venta(self):
+        numero = self.cleaned_data['venta']
+        if numero is None:
+            return None
+        venta = Venta.objects.filter(id=numero).first()
+        if venta is None:
+            raise ValidationError(f'No existe la venta N.º {numero}.')
+        return venta
+
 
 # Recuperar contraseña
 class RecuperarContraseñaForm(PasswordResetForm):

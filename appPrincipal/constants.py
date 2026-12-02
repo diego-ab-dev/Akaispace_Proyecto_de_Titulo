@@ -52,7 +52,6 @@ TERMINOS_FECHA = '6 de octubre de 2026'
 RESPONSABLE_DATOS = {
     'nombre_comercial': 'Akai Space',
     'razon_social': 'Carlos Fuentes Riquelme',
-    'rut': '15.432.876-9',
     'domicilio': 'Galería Caupolicán 544, Local 26, Valdivia, Región de Los Ríos, Chile',
     'correo_privacidad': 'akaispacevaldivia@gmail.com',
     'telefono': '+56 9 6156 1944',

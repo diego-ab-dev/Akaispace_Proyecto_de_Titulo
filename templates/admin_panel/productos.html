@@ -90,48 +90,7 @@
         </table>
         </div>
         <!-- Paginación -->
-        <div class="pagination-wrapper d-flex justify-content-center">
-            <ul class="pagination">
-
-                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
-                    {% if page_obj.has_previous %}
-                        <a class="page-link custom-page-link"
-                        href="{{ actual_url }}?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}{% if genero %}&genero={{ genero }}{% endif %}{% if ordenar %}&ordenar={{ ordenar }}{% endif %}">
-                            &laquo;
-                        </a>
-                    {% else %}
-                        <span class="page-link custom-page-link">&laquo;</span>
-                    {% endif %}
-                </li>
-
-                {% for num in page_obj.paginator.page_range %}
-                    {% if num == page_obj.number %}
-                        <li class="page-item active">
-                            <span class="page-link custom-page-link">{{ num }}</span>
-                        </li>
-                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                        <li class="page-item">
-                            <a class="page-link custom-page-link"
-                            href="{{ actual_url }}?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}{% if genero %}&genero={{ genero }}{% endif %}{% if ordenar %}&ordenar={{ ordenar }}{% endif %}">
-                                {{ num }}
-                            </a>
-                        </li>
-                    {% endif %}
-                {% endfor %}
-
-                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
-                    {% if page_obj.has_next %}
-                        <a class="page-link custom-page-link"
-                        href="{{ actual_url }}?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if categoria %}&categoria={{ categoria }}{% endif %}{% if genero %}&genero={{ genero }}{% endif %}{% if ordenar %}&ordenar={{ ordenar }}{% endif %}">
-                            &raquo;
-                        </a>
-                    {% else %}
-                        <span class="page-link custom-page-link">&raquo;</span>
-                    {% endif %}
-                </li>
-
-            </ul>
-        </div>
+        {% include "admin_panel/partials/paginacion.html" %}
     </div>
     <!-- Modal de confirmación -->
     <div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-labelledby="modalConfirmacionLabel" aria-hidden="true">

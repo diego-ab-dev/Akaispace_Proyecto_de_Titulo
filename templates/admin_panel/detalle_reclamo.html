@@ -47,9 +47,14 @@
                                 <i class='bx bx-user'></i>
                             </div>
                             <div class="min-w-0">
+                                {% if reclamo.usuario %}
                                 <h6 class="m-0 fw-bold texto-largo">{{ reclamo.usuario.nombre }}</h6>
                                 {% if not reclamo.usuario.is_deleted %}
                                 <small class="text-muted texto-largo d-block">{{ reclamo.usuario.email }}</small>
+                                {% endif %}
+                                {% else %}
+                                <h6 class="m-0 fw-bold texto-largo">{{ reclamo.nombre_contacto }}</h6>
+                                <small class="text-muted texto-largo d-block">{{ reclamo.contacto }} · {{ reclamo.get_canal_display }}</small>
                                 {% endif %}
                             </div>
                         </div>

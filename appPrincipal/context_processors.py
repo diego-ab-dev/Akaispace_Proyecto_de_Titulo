@@ -1,4 +1,5 @@
 """Context processors."""
+from django.conf import settings
 from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 
@@ -9,6 +10,10 @@ from appPrincipal.models import Categoria, ConfiguracionSitio, Destacado
 def usuario_context(request):
     usuario = request.user if request.user.is_authenticated else None
     return {'usuario': usuario}
+
+
+def tienda_context(request):
+    return {'tienda_rut': settings.TIENDA_RUT}
 
 class Portada:
 

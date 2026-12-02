@@ -53,7 +53,7 @@
                     <h2><span class="numero">1.</span>Responsable del tratamiento</h2>
                     <p>
                         El responsable del tratamiento de tus datos personales es <strong>{{ responsable.razon_social }}</strong>,
-                        RUT {{ responsable.rut }}, que opera la tienda {{ responsable.nombre_comercial }}, con domicilio en
+                        {% if tienda_rut %}RUT {{ tienda_rut }}, {% endif %}que opera la tienda {{ responsable.nombre_comercial }}, con domicilio en
                         {{ responsable.domicilio }}.
                     </p>
                     <p>

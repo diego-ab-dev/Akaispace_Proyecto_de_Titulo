@@ -140,6 +140,7 @@ Todo funciona sin esto; las variables están comentadas en `.env.example`.
 | Envío real de correos | `EMAIL_BACKEND`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Los correos se muestran en la terminal de `runserver` |
 | Login con Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No aparece el botón "Continuar con Google" |
 | Webpay real | `WEBPAY_AMBIENTE=produccion`, `WEBPAY_CODIGO_COMERCIO`, `WEBPAY_API_KEY` | Usa el ambiente de integración (sin cobros reales) |
+| RUT de la tienda | `TIENDA_RUT` (en AWS, parámetro `/akaispace/<ambiente>/TIENDA_RUT` de Parameter Store) | El comprobante y las páginas legales no muestran el RUT |
 
 - **Correos**: la contraseña de aplicación de la cuenta de pruebas no está en el repositorio; pídesela al encargado del proyecto.
 - **Google**: crea un ID de cliente OAuth (*Aplicación web*) en [Google Cloud Console](https://console.cloud.google.com/) con la URI de redirección `http://localhost:8000/accounts/google/login/callback/`.

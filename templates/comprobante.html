@@ -15,7 +15,7 @@
         <img src="{% static 'images/akaispace_logo.webp' %}" alt="Logo Akai Space" style="width: 90px; display: block; margin: 0 auto 0.5rem;">
         <h2>AKAI SPACE</h2>
         <div class="info-empresa">
-            <p>R.U.T.: 76.999.888-K</p>
+            {% if tienda_rut %}<p>R.U.T.: {{ tienda_rut }}</p>{% endif %}
             <p>Comprobante de compra Nº {{ venta.id }}</p>
             <p>Galería Caupolicán 544, Local 26, Valdivia</p>
             <p>Fecha de compra: {{ venta.fecha|date:"d/m/Y H:i" }}</p> </div>

@@ -115,6 +115,7 @@ urlpatterns = [
     path('admin-panel/compras/<int:compra_id>/eliminar/', views.eliminar_compra, name='eliminar_compra'),
     # Reclamos
     path('admin-panel/reclamos/', views.admin_reclamos, name='admin_reclamos'),
+    path('admin-panel/reclamos/registrar/', views.registrar_reclamo, name='registrar_reclamo'),
     path('admin-panel/reclamos/responder/<int:reclamo_id>/', views.responder_reclamo, name='responder_reclamo'),
     path('administracion/reclamos/detalle/<int:reclamo_id>/', views.detalle_reclamo, name='detalle_reclamo'),
     # Devoluciones

@@ -11,7 +11,13 @@
     <div class="main-container">
         <h1>Responder Reclamo</h1>
         <div class="card-reclamo">
+            {% if reclamo.usuario %}
             <p class="texto-largo"><strong>Nombre Cliente:</strong> {{ reclamo.usuario.nombre }} </p>
+            {% else %}
+            <p class="texto-largo"><strong>Nombre Cliente:</strong> {{ reclamo.nombre_contacto }} </p>
+            <p class="texto-largo"><strong>Contacto:</strong> {{ reclamo.contacto }} </p>
+            {% endif %}
+            <p><strong>Canal:</strong> {{ reclamo.get_canal_display }}</p>
             <p><strong>Fecha del Reclamo:</strong> {{ reclamo.fecha }}</p>
             <p class="text-asunto"><strong>Asunto:</strong> {{ reclamo.asunto }}</p>
             <p><strong>Descripción:</strong></p>
@@ -48,6 +54,15 @@
                 <textarea id="respuesta" name="respuesta" placeholder="Escribe tu respuesta aquí..." required
                           {% if error %}aria-invalid="true" aria-describedby="error-respuesta"{% endif %}>{{ reclamo.respuesta|default_if_none:'' }}</textarea>
                 {% if error %}<div class="invalid-feedback d-block" id="error-respuesta">{{ error }}</div>{% endif %}
+                <small class="text-muted d-block mb-3">
+                    {% if destinatario %}
+                    <i class="fas fa-envelope"></i> El cliente recibirá esta respuesta por correo en {{ destinatario }}.
+                    {% elif reclamo.usuario.is_deleted %}
+                    <i class="fas fa-user-slash"></i> El cliente eliminó su cuenta: no recibirá esta respuesta por correo.
+                    {% else %}
+                    <i class="fas fa-phone"></i> Este reclamo no recibe correo: comunica la respuesta por {{ reclamo.get_canal_display }}{% if reclamo.contacto %} ({{ reclamo.contacto }}){% endif %}.
+                    {% endif %}
+                </small>
 
                 <div class="buttons-container">
                     <button type="submit" class="btn-enviar">Enviar</button>

@@ -175,6 +175,38 @@ def enviar_recepcion_devolucion(devolucion, reembolso=None):
     return enviado
 
 
+def destinatario_reclamo(reclamo):
+    """Correo al que se envía la respuesta del reclamo, o None si no hay a quién.
+
+    Solo los reclamos de la plataforma reciben correo: los de WhatsApp o la tienda física se responden por
+    ese mismo canal, aunque el contacto registrado sea un correo.
+    """
+    if reclamo.canal != 'web' or not reclamo.usuario_id or reclamo.usuario.is_deleted:
+        return None
+    return reclamo.usuario.email
+
+
+def _enviar_respuesta_reclamo(reclamo):
+    destinatario = destinatario_reclamo(reclamo)
+    if not destinatario:
+        return False
+    contexto = {
+        'reclamo': reclamo,
+        'nombre': reclamo.usuario.nombre,
+        'url_reclamo': settings.SITIO_URL + reverse('ver_detalle_reclamo', args=[reclamo.id]),
+        'tienda': RESPONSABLE_DATOS,
+    }
+    enviado = _enviar(f"Respondimos tu reclamo Nº {reclamo.id} - Akai Space", 'respuesta_reclamo',
+                      contexto, destinatario)
+    if enviado:
+        logger.info("Correo de respuesta de reclamo enviado: reclamo %s", reclamo.id)
+    return enviado
+
+
+def enviar_respuesta_reclamo(reclamo):
+    _al_confirmar(_enviar_respuesta_reclamo, reclamo)
+
+
 def _enviar_pedido_enviado(venta, envio):
     contexto = {
         'venta': venta,

@@ -72,6 +72,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'appPrincipal.context_processors.usuario_context',
                 'appPrincipal.context_processors.portada_context',
+                'appPrincipal.context_processors.tienda_context',
             ],
         },
     },
@@ -191,6 +192,8 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Akai Space <no-reply@akaispace.shop>')
 CONTACT_EMAIL = config('CONTACT_EMAIL', default='')
 SITIO_URL = config('SITIO_URL', default='http://localhost:8000').rstrip('/')
+# RUT de la tienda (comprobante y páginas legales). Vacío: esas páginas no muestran la línea del RUT
+TIENDA_RUT = config('TIENDA_RUT', default='').strip()
 PASSWORD_RESET_TIMEOUT = 60 * 60
 
 

@@ -55,7 +55,6 @@ def admin_productos(request):
     return render(request, 'admin_panel/productos.html', {
         'productos': page_obj.object_list,
         'page_obj': page_obj,
-        'actual_url': request.path, 
         'query': query,
         'categoria': categoria,
         'genero': genero,

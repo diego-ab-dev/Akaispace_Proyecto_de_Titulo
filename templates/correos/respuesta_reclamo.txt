@@ -1,0 +1,21 @@
+{% autoescape off %}Hola, {{ nombre }}
+
+Respondimos tu reclamo Nº {{ reclamo.id }} del {{ reclamo.fecha|date:"d/m/Y" }}.
+
+Asunto: {{ reclamo.asunto }}
+{% if reclamo.venta %}Pedido: Nº {{ reclamo.venta.id }}
+{% endif %}
+TU RECLAMO
+{{ reclamo.descripcion }}
+
+RESPUESTA DE AKAI SPACE
+{{ reclamo.respuesta }}
+
+Si necesitas algo más, escríbenos a {{ tienda.correo_privacidad }}.
+{% if url_reclamo %}
+Ver tu reclamo: {{ url_reclamo }}
+{% endif %}
+--
+Akai Space · Galería Caupolicán 544, Local 26, Valdivia
+Este correo se envió automáticamente, por favor no lo respondas. Si tienes dudas, escríbenos a {{ tienda.correo_privacidad }}.
+{% endautoescape %}

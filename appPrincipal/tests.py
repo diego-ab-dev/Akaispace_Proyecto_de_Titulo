@@ -4486,3 +4486,287 @@ class PanelLimpiezaTests(TestCase):
                              fetch_redirect_response=False)
         reclamo.refresh_from_db()
         self.assertEqual((reclamo.estado, reclamo.respuesta), ('Respondido', 'Ya va en camino'))
+
+    def responder(self, reclamo, texto='Ya va en camino'):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f'/admin-panel/reclamos/responder/{reclamo.pk}/', {'respuesta': texto})
+
+    def test_la_respuesta_del_reclamo_llega_al_correo_del_cliente(self):
+        from django.core import mail
+        from .models import Reclamo
+        cliente = crear_cliente('reclama@example.com', nombre='Ana Reclamo')
+        reclamo = Reclamo.objects.create(usuario=cliente, asunto='Demora', descripcion='No llega')
+        self.assertContains(self.client.get(f'/admin-panel/reclamos/responder/{reclamo.pk}/'), 'reclama@example.com')
+        self.responder(reclamo)
+        self.assertEqual(len(mail.outbox), 1)
+        correo = mail.outbox[0]
+        self.assertEqual(correo.to, ['reclama@example.com'])
+        self.assertIn(f'Nº {reclamo.pk}', correo.subject)
+        for texto in [correo.body, correo.alternatives[0][0]]:
+            self.assertIn('Ana Reclamo', texto)
+            self.assertIn('Ya va en camino', texto)
+            self.assertIn(f'/reclamos/{reclamo.pk}/detalle/', texto)
+
+    def test_los_reclamos_de_whatsapp_o_tienda_no_envian_correo_aunque_el_contacto_sea_un_correo(self):
+        from django.core import mail
+        from .models import Reclamo
+        por_correo = Reclamo.objects.create(canal='tienda', nombre_contacto='Luis', contacto='luis@example.com',
+                                            asunto='Caja dañada', descripcion='Llegó rota')
+        por_telefono = Reclamo.objects.create(canal='whatsapp', nombre_contacto='Eva', contacto='+56 9 11112222',
+                                              asunto='Demora', descripcion='No llega')
+        self.assertContains(self.client.get(f'/admin-panel/reclamos/responder/{por_correo.pk}/'),
+                            'comunica la respuesta por Tienda física (luis@example.com)')
+        self.responder(por_correo)
+        self.responder(por_telefono)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(set(Reclamo.objects.values_list('estado', flat=True)), {'Respondido'})
+
+    def test_no_se_envia_correo_si_el_cliente_elimino_su_cuenta(self):
+        from django.core import mail
+        from .models import Reclamo
+        cliente = crear_cliente('borrado@example.com')
+        reclamo = Reclamo.objects.create(usuario=cliente, asunto='Demora', descripcion='No llega')
+        cliente.anonimizar()
+        self.responder(reclamo)
+        self.assertEqual(len(mail.outbox), 0)
+        reclamo.refresh_from_db()
+        self.assertEqual(reclamo.estado, 'Respondido')
+
+
+class RegistrarReclamoPanelTests(TestCase):
+    url = '/admin-panel/reclamos/registrar/'
+
+    def setUp(self):
+        self.admin = crear_cliente('admin@example.com', is_staff=True, nombre='Admin Tienda')
+        self.client.force_login(self.admin)
+
+    def datos(self, **extra):
+        return {'canal': 'whatsapp', 'nombre_contacto': 'Eva Soto', 'contacto': '+56 9 11112222',
+                'venta': '', 'asunto': 'Demora', 'descripcion': 'El pedido no llega', **extra}
+
+    def test_registra_reclamos_de_whatsapp_y_tienda_abiertos_y_visibles_en_listado_filtros_y_dashboard(self):
+        from .models import Reclamo, Venta
+        venta = Venta.objects.create(usuario=crear_cliente(), metodo_envio='tienda')
+        self.assertContains(self.client.get('/admin-panel/reclamos/'), f'href="{self.url}"')
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        respuesta = self.client.post(self.url, self.datos())
+        self.assertRedirects(respuesta, '/admin-panel/reclamos/', fetch_redirect_response=False)
+        self.client.post(self.url, self.datos(canal='tienda', nombre_contacto='Luis Paz', contacto='luis@example.com',
+                                              venta=str(venta.id), asunto='Caja dañada'))
+        whatsapp, tienda = Reclamo.objects.order_by('id')
+        self.assertEqual((whatsapp.canal, whatsapp.estado, whatsapp.usuario, whatsapp.venta),
+                         ('whatsapp', 'Abierto', None, None))
+        self.assertEqual((whatsapp.nombre_contacto, whatsapp.contacto, whatsapp.asunto, whatsapp.descripcion),
+                         ('Eva Soto', '+56 9 11112222', 'Demora', 'El pedido no llega'))
+        self.assertEqual((tienda.canal, tienda.venta, tienda.contacto), ('tienda', venta, 'luis@example.com'))
+
+        listado = self.client.get('/admin-panel/reclamos/')
+        self.assertContains(listado, f'Reclamo N.º {tienda.id} registrado.')
+        self.assertEqual({r.id for r in listado.context['reclamos']}, {whatsapp.id, tienda.id})
+        self.assertContains(listado, 'Eva Soto')
+        self.assertContains(listado, 'WhatsApp')
+        por_canal = self.client.get('/admin-panel/reclamos/', {'canal': 'tienda'})
+        self.assertEqual([r.id for r in por_canal.context['reclamos']], [tienda.id])
+        por_estado = self.client.get('/admin-panel/reclamos/', {'estado': 'Abierto', 'canal': 'whatsapp'})
+        self.assertEqual([r.id for r in por_estado.context['reclamos']], [whatsapp.id])
+        por_nombre = self.client.get('/admin-panel/reclamos/', {'q': 'Luis'})
+        self.assertEqual([r.id for r in por_nombre.context['reclamos']], [tienda.id])
+        self.assertEqual(list(self.client.get('/admin-panel/reclamos/', {'canal': 'web'}).context['reclamos']), [])
+
+        tareas = {t['nombre']: t['cantidad'] for t in self.client.get('/admin-panel/').context['por_atender']}
+        self.assertEqual(tareas['Reclamos abiertos'], 2)
+        detalle = self.client.get(f'/administracion/reclamos/detalle/{whatsapp.id}/')
+        self.assertContains(detalle, 'Eva Soto')
+        self.assertContains(detalle, '+56 9 11112222')
+
+    def test_aplica_las_mismas_validaciones_que_el_formulario_del_cliente(self):
+        from .models import Reclamo
+        casos = [
+            ({'asunto': ''}, 'asunto', 'Escribe el asunto del reclamo.'),
+            ({'asunto': 'a' * 51}, 'asunto', 'El asunto puede tener hasta 50 caracteres.'),
+            ({'descripcion': '   '}, 'descripcion', 'Describe qué pasó.'),
+            ({'descripcion': 'a' * 2001}, 'descripcion', 'La descripción puede tener hasta 2000 caracteres.'),
+            ({'canal': 'web'}, 'canal', 'Elige WhatsApp o tienda física.'),
+            ({'canal': ''}, 'canal', 'Elige el canal por el que llegó el reclamo.'),
+            ({'nombre_contacto': ''}, 'nombre_contacto', 'Escribe el nombre de quien reclama.'),
+            ({'contacto': ''}, 'contacto', 'Escribe un teléfono o correo de contacto.'),
+            ({'contacto': '9' * 101}, 'contacto', 'El contacto puede tener hasta 100 caracteres.'),
+            ({'venta': '999999'}, 'venta', 'No existe la venta N.º 999999.'),
+            ({'venta': 'abc'}, 'venta', 'Escribe solo el número de la venta.'),
+        ]
+        for extra, campo, mensaje in casos:
+            with self.subTest(campo=campo, extra=extra):
+                respuesta = self.client.post(self.url, self.datos(**extra))
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual(respuesta.context['form'].errors[campo], [mensaje])
+                self.assertContains(respuesta, mensaje)
+        self.assertFalse(Reclamo.objects.exists())
+        self.client.post(self.url, self.datos(asunto='a' * 50, descripcion='a' * 2000))
+        self.assertEqual(Reclamo.objects.get().asunto, 'a' * 50)
+
+    def test_solo_un_administrador_puede_registrar(self):
+        from .models import Reclamo
+        self.client.force_login(crear_cliente('cliente@example.com'))
+        self.assertRedirects(self.client.get(self.url), '/', fetch_redirect_response=False)
+        self.assertRedirects(self.client.post(self.url, self.datos()), '/', fetch_redirect_response=False)
+        self.client.logout()
+        self.assertRedirects(self.client.post(self.url, self.datos()), f'/login/?next={self.url}',
+                             fetch_redirect_response=False)
+        self.assertFalse(Reclamo.objects.exists())
+
+
+class TiendaRutTests(TestCase):
+    def setUp(self):
+        from .models import Venta
+        self.cliente = crear_cliente()
+        self.venta = Venta.objects.create(usuario=self.cliente, metodo_envio='tienda')
+        self.client.force_login(self.cliente)
+
+    def comprobante(self):
+        return self.client.get(f'/comprobante/{self.venta.id}/')
+
+    def test_con_tienda_rut_el_comprobante_y_las_paginas_legales_lo_muestran(self):
+        with self.settings(TIENDA_RUT='12.345.678-5'):
+            self.assertContains(self.comprobante(), 'R.U.T.: 12.345.678-5')
+            for url in ['/politica-de-privacidad/', '/terminos-y-condiciones/']:
+                self.assertContains(self.client.get(url), 'RUT 12.345.678-5', msg_prefix=url)
+
+    def test_sin_tienda_rut_no_se_muestra_la_linea_del_rut(self):
+        with self.settings(TIENDA_RUT=''):
+            respuesta = self.comprobante()
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertNotContains(respuesta, 'R.U.T.')
+            for url in ['/politica-de-privacidad/', '/terminos-y-condiciones/']:
+                self.assertNotContains(self.client.get(url), 'RUT ', msg_prefix=url)
+
+    def test_no_quedan_rut_de_la_tienda_escritos_en_el_codigo(self):
+        from django.conf import settings
+        from .constants import RESPONSABLE_DATOS
+        self.assertNotIn('rut', RESPONSABLE_DATOS)
+        for ruta in ['templates/comprobante.html', 'appPrincipal/constants.py']:
+            contenido = (settings.BASE_DIR / ruta).read_text(encoding='utf-8')
+            for rut in ['76.999.888-K', '15.432.876-9']:
+                self.assertNotIn(rut, contenido, ruta)
+
+
+class Kpi05ConsentimientoTests(TestCase):
+    def setUp(self):
+        from django.utils import timezone
+        from .models import ConfiguracionSitio
+        from .recomendaciones import calcular_similitudes
+        self.elden = crear_producto('Elden Ring', genero='RPG')
+        self.demons = crear_producto("Demon's Souls", genero='RPG')
+        calcular_similitudes()
+        configuracion = ConfiguracionSitio.actual()
+        configuracion.mostrar_recomendaciones = True
+        configuracion.save()
+        self.con_consentimiento = crear_cliente('si@example.com', datos_navegacion_autorizados_en=timezone.now())
+        self.sin_consentimiento = crear_cliente('no@example.com')
+
+    def test_visitantes_y_clientes_sin_consentimiento_no_generan_filas_y_el_kpi05_solo_cuenta_a_los_que_autorizaron(self):
+        from .models import Recomendacion
+        from .recomendaciones import tasa_de_clics
+        self.client.get(f'/producto/{self.elden.id}/')
+        self.client.get('/')
+        self.client.force_login(self.sin_consentimiento)
+        self.client.get(f'/producto/{self.elden.id}/')
+        self.client.get('/')
+        self.client.get('/ver_carrito/')
+        self.assertFalse(Recomendacion.objects.exists())
+
+        self.client.force_login(self.con_consentimiento)
+        self.client.get(f'/producto/{self.elden.id}/')
+        mostrada = Recomendacion.objects.get()
+        self.client.get(f'/recomendacion/{mostrada.id}/')
+        self.assertEqual(set(Recomendacion.objects.values_list('usuario', flat=True)), {self.con_consentimiento.id})
+        self.assertEqual(tasa_de_clics(), {'mostradas': 1, 'clics': 1, 'tasa': 100.0})
+
+        self.client.force_login(self.sin_consentimiento)
+        self.assertEqual(self.client.get(f'/recomendacion/{mostrada.id}/').status_code, 404)
+        self.client.force_login(self.con_consentimiento)
+        self.client.post('/perfil/datos-navegacion/')
+        self.assertFalse(Recomendacion.objects.exists())
+        self.assertEqual(tasa_de_clics(), {'mostradas': 0, 'clics': 0, 'tasa': None})
+        self.client.force_login(crear_cliente('jefe@example.com', is_staff=True))
+        self.assertEqual(self.client.get('/admin-panel/configuracion/').context['kpi05']['mostradas'], 0)
+
+
+class PaginacionConFiltrosTests(TestCase):
+    """Los enlaces de paginación del panel conservan todos los filtros activos, bien codificados."""
+    BUSQUEDA = 'Tom & Co+1'
+
+    def setUp(self):
+        from django.utils import timezone
+        self.admin = crear_cliente('admin@example.com', is_staff=True, nombre='Admin Tienda')
+        self.client.force_login(self.admin)
+        self.hoy = timezone.localdate().isoformat()
+
+    def comprobar(self, url, filtros, cumple):
+        import html
+        import re
+        from urllib.parse import parse_qs, urlsplit
+        respuesta = self.client.get(url, filtros)
+        self.assertEqual(respuesta.context['page_obj'].paginator.count, 11, url)
+        enlace = re.search(r'href="([^"]*)" aria-label="Siguiente"', respuesta.content.decode())
+        self.assertIsNotNone(enlace, url)
+        href = html.unescape(enlace.group(1))
+        self.assertEqual(parse_qs(urlsplit(href).query), {**{k: [v] for k, v in filtros.items()}, 'page': ['2']}, url)
+        pagina_2 = self.client.get(url + href)
+        self.assertEqual(pagina_2.context['page_obj'].number, 2, url)
+        objetos = list(pagina_2.context['page_obj'].object_list)
+        self.assertEqual(len(objetos), 1, url)
+        self.assertTrue(all(cumple(o) for o in objetos), url)
+
+    def test_reclamos(self):
+        from .models import Reclamo
+        for i in range(11):
+            Reclamo.objects.create(canal='whatsapp', nombre_contacto=self.BUSQUEDA, contacto='+56 9 1111',
+                                   asunto=f'Demora {i}', descripcion='No llega')
+        Reclamo.objects.create(canal='tienda', nombre_contacto=self.BUSQUEDA, contacto='x', asunto='Otro',
+                               descripcion='x')
+        Reclamo.objects.create(canal='whatsapp', nombre_contacto=self.BUSQUEDA, contacto='x', asunto='Otro',
+                               descripcion='x', estado='Respondido')
+        filtros = {'q': self.BUSQUEDA, 'estado': 'Abierto', 'canal': 'whatsapp',
+                   'fecha_inicio': self.hoy, 'fecha_fin': self.hoy}
+        self.comprobar('/admin-panel/reclamos/', filtros,
+                       lambda r: (r.canal, r.estado) == ('whatsapp', 'Abierto'))
+
+    def test_devoluciones(self):
+        from .models import Devolucion
+        cliente = crear_cliente('tom@example.com', nombre=self.BUSQUEDA)
+        producto = crear_producto()
+        venta = crear_venta(cliente, producto, cantidad=20)
+        for _ in range(11):
+            Devolucion.objects.create(usuario=cliente, venta=venta, producto=producto, cantidad=1, motivo='Roto')
+        Devolucion.objects.create(usuario=cliente, venta=venta, producto=producto, cantidad=1, motivo='Roto',
+                                  estado='Rechazada')
+        filtros = {'q': self.BUSQUEDA, 'estado': 'Pendiente', 'fecha_inicio': self.hoy, 'fecha_fin': self.hoy}
+        self.comprobar('/admin-panel/devoluciones/', filtros, lambda d: d.estado == 'Pendiente')
+
+    def test_usuarios(self):
+        for i in range(11):
+            crear_cliente(f'tom{i}@example.com', nombre=f'{self.BUSQUEDA} {i}')
+        crear_cliente('jefe2@example.com', nombre=f'{self.BUSQUEDA} jefe', is_staff=True)
+        filtros = {'q': self.BUSQUEDA, 'filtro': 'nombre', 'es_admin': 'False'}
+        self.comprobar('/admin-panel/usuarios/', filtros, lambda u: not u.is_staff)
+
+    def test_productos(self):
+        from .models import Categoria
+        for i in range(11):
+            crear_producto(f'{self.BUSQUEDA} {i}', genero='RPG', codigo_de_barra=f'cod-{i}')
+        crear_producto(f'{self.BUSQUEDA} otro', genero='Acción', codigo_de_barra='cod-otro')
+        producto = Producto.objects.get(codigo_de_barra='cod-0')
+        filtros = {'q': self.BUSQUEDA, 'categoria': str(Categoria.objects.get(nombre='Videojuegos').id),
+                   'genero': str(producto.genero_id), 'ordenar': 'menor_precio'}
+        self.comprobar('/admin-panel/productos/', filtros, lambda p: p.genero_id == producto.genero_id)
+
+    def test_ventas(self):
+        from .models import Venta
+        cliente = crear_cliente('tom@example.com', nombre=self.BUSQUEDA)
+        producto = crear_producto(stock=50)
+        for _ in range(11):
+            crear_venta(cliente, producto, cantidad=1, estado='En Preparación')
+        crear_venta(cliente, producto, cantidad=1, estado='Entregado')
+        filtros = {'q': self.BUSQUEDA, 'estado': 'En Preparación', 'entrega': 'tienda', 'canal': Venta.CANAL_WEB,
+                   'ordenar': 'antiguas', 'fecha_inicio': self.hoy, 'fecha_fin': self.hoy}
+        self.comprobar('/admin-panel/ventas/', filtros, lambda v: v.datos_envio.estado == 'En Preparación')

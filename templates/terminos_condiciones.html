@@ -48,7 +48,7 @@
                 <section class="politica-seccion" id="generales">
                     <h2><span class="numero">1.</span>Aspectos generales</h2>
                     <p>
-                        Este sitio es operado por <strong>{{ responsable.razon_social }}</strong>, RUT {{ responsable.rut }},
+                        Este sitio es operado por <strong>{{ responsable.razon_social }}</strong>,{% if tienda_rut %} RUT {{ tienda_rut }},{% endif %}
                         a cargo de la tienda {{ responsable.nombre_comercial }}, ubicada en {{ responsable.domicilio }}.
                     </p>
                     <p>
