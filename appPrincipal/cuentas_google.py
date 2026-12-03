@@ -17,6 +17,11 @@ class AdaptadorCuenta(DefaultAccountAdapter):
     def get_login_redirect_url(self, request):
         return reverse('admin_dashboard' if request.user.is_staff else 'home')
 
+    def add_message(self, request, level, message_template=None, *args, **kwargs):
+        if message_template == 'account/messages/logged_in.txt':
+            return
+        return super().add_message(request, level, message_template, *args, **kwargs)
+
     def render_mail(self, template_prefix, email, context, headers=None):
         mensaje = super().render_mail(template_prefix, email, context, headers)
         mensaje.reply_to = correos.responder_a() or []
