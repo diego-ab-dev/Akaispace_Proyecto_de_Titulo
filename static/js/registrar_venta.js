@@ -222,13 +222,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }, 250);
   });
 
-  buscador.addEventListener("keydown", async (evento) => {
-    if (evento.key === "Escape") cerrarResultados();
-    if (evento.key !== "Enter") return;
-    evento.preventDefault();
+  // Si el texto calza con un solo producto (p. ej. un código escaneado), se agrega
+  // directo; si no, se muestran las opciones.
+  async function agregarPorTexto(texto) {
     clearTimeout(temporizador);
-    const texto = buscador.value.trim();
-    if (!texto) return;
     const productos = await buscar(texto);
     if (!productos) return;
     if (productos.length === 1) {
@@ -236,9 +233,20 @@ document.addEventListener("DOMContentLoaded", function () {
       buscador.value = "";
       cerrarResultados();
     } else {
+      buscador.value = texto;
       mostrarResultados(productos, texto);
     }
+  }
+
+  buscador.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape") cerrarResultados();
+    if (evento.key !== "Enter") return;
+    evento.preventDefault();
+    const texto = buscador.value.trim();
+    if (texto) agregarPorTexto(texto);
   });
+
+  escucharLectorDeCodigos(buscador, agregarPorTexto);
 
   document.addEventListener("click", (evento) => {
     if (!evento.target.closest(".venta-buscador")) cerrarResultados();
