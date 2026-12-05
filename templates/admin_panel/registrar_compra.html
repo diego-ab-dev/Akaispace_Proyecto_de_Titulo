@@ -80,7 +80,7 @@
                 <div class="row g-2 mb-3">
                     <div class="col campo">
                         <label for="numero_documento">N.º de factura</label>
-                        <input type="text" id="numero_documento" name="numero_documento" class="form-control" maxlength="30"
+                        <input type="text" id="numero_documento" name="numero_documento" class="form-control" maxlength="30" data-lector-libre
                                value="{{ datos.numero_documento|default:'' }}">
                     </div>
                     <div class="col campo">
@@ -113,5 +113,6 @@
 
 {% block scripts %}
 {{ block.super }}
+<script src="{% static 'js/lector_codigo.js' %}"></script>
 <script src="{% static 'js/registrar_compra.js' %}"></script>
 {% endblock %}
