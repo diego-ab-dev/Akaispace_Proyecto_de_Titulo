@@ -124,8 +124,8 @@
                                 <strong>Activadas</strong> desde el {{ usuario.datos_navegacion_autorizados_en|date:"d/m/Y" }}.
                                 Te recomendamos productos según los que visitas, agregas al carrito y compras.
                             </p>
-                            <button type="submit" class="btn-dark-custom"
-                                    data-confirmar="Se eliminará tu historial de navegación y dejarás de recibir recomendaciones personalizadas. ¿Continuar?">
+                            <button type="button" class="btn-dark-custom"
+                                    data-bs-toggle="modal" data-bs-target="#modalDesactivarNavegacion">
                                 Desactivar y eliminar mi historial
                             </button>
                             {% else %}
@@ -259,14 +259,28 @@
         {% endif %}
     </div>
 
+    {% if usuario.datos_navegacion_autorizados_en %}
+    <div class="modal fade" id="modalDesactivarNavegacion" tabindex="-1" aria-labelledby="tituloDesactivarNavegacion" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloDesactivarNavegacion">¿Desactivar recomendaciones personalizadas?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    Se eliminará tu historial de navegación y dejarás de recibir recomendaciones personalizadas.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger" form="formNavegacion">Desactivar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const formNavegacion = document.getElementById('formNavegacion');
-        formNavegacion.addEventListener('submit', (evento) => {
-            const texto = formNavegacion.querySelector('[data-confirmar]')?.dataset.confirmar;
-            if (texto && !confirm(texto)) evento.preventDefault();
-        });
-
         const notifBox = document.getElementById('notif-box');
         const notifMsg = document.getElementById('notif-msg');
 
