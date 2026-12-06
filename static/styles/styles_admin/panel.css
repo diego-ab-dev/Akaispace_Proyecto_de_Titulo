@@ -167,6 +167,34 @@ a{text-decoration: none}
     margin-bottom: 0.6rem;
 }
 
+/* El menú completo mide ~675 px de alto: en laptops de 768 px, dentro del navegador
+   no cabía y se cortaban "Ir a la tienda" y "Salir". En pantallas bajas se compacta,
+   y si aun así no cabe (ventana muy baja o mucho zoom) se puede desplazar. */
+@media (min-width: 768px) {
+    .l-navbar .nav {
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+    .l-navbar .nav::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (min-width: 768px) and (max-height: 720px) {
+    .l-navbar {
+        padding-top: 0.5rem;
+    }
+    .l-navbar .nav_logo {
+        margin-bottom: 0.5rem;
+    }
+    .l-navbar .nav_link {
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+        margin-bottom: 0.2rem;
+    }
+}
+
 .header h4.una-linea {
     max-width: calc(100vw - 180px);
     margin: 0;
