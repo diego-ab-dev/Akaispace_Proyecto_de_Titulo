@@ -40,6 +40,11 @@
                     <ul id="resultados-busqueda" class="venta-resultados" hidden></ul>
                 </div>
                 <p id="aviso-busqueda" class="venta-aviso" role="status"></p>
+                <p class="panel-informe__nota">
+                    ¿Compraste algo que no está en el catálogo?
+                    <a href="{% url 'agregar_producto' %}" target="_blank" rel="noopener">Créalo en otra pestaña</a>
+                    con stock 0 (esta compra le sumará las unidades) y luego búscalo aquí.
+                </p>
 
                 <div class="table-responsive">
                     <table class="venta-items">
