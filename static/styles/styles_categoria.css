@@ -58,10 +58,6 @@ body {
   flex: 1; 
 }
 
-#notif-box.favorite {
-    background-color: #e83e8c;
-}
-
 /* Estilos Toolbar y Select */
 
 .single-product {

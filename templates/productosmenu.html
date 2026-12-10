@@ -4,6 +4,7 @@
 {% block title %}Akai Space - Menu{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'styles/styles_aviso_tienda.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_paginacion.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_catalogo_comun.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_menu.css' %}">
@@ -16,8 +17,9 @@
 {% block navbar %}{% include "partials/navbar.html" with en_menu=True %}{% endblock %}
 
 {% block content %}
-<div id="notif-box" class="notif {{ request.GET.type }}">
+<div id="notif-box" class="notif {{ request.GET.type }}" role="status" aria-live="polite">
     <span id="notif-msg">{{ request.GET.notif }}</span>
+    <a id="notif-enlace" href="{% url 'ver_carrito' %}" hidden>Ver carrito <span aria-hidden="true">&rarr;</span></a>
 </div>
 
 <!-- Carrusel principal -->

@@ -298,11 +298,6 @@ a:hover {
   
 }
 
-#notif-box.favorite {
-    background-color: #e83e8c; 
-    box-shadow: 0 4px 15px rgba(232, 62, 140, 0.4);
-}
-
 .single-product {
     background-color: #fafafa;
     border-radius: 20px;

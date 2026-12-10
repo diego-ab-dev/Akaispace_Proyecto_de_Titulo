@@ -1,0 +1,66 @@
+/* Aviso flotante de la tienda */
+#notif-box {
+    position: fixed;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 20px);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #fff;
+    background-color: #1C253B;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+    z-index: 9999;
+}
+
+#notif-box.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+#notif-box.success {
+    background-color: #28a745;
+}
+
+#notif-box.error {
+    background-color: #dc3545;
+}
+
+#notif-box.favorite {
+    background-color: #e83e8c;
+}
+
+#notif-enlace {
+    flex-shrink: 0;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+#notif-enlace:hover {
+    text-decoration-thickness: 2px;
+}
+
+@media (max-width: 767px) {
+    #notif-box {
+        bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px);
+    }
+}
+
+@media (max-width: 575px) {
+    #notif-box {
+        width: calc(100vw - 32px);
+        justify-content: space-between;
+        bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+        font-size: 0.95rem;
+    }
+}

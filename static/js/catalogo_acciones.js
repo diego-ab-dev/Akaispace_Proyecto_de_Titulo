@@ -4,13 +4,18 @@
 
     const urlLogin = document.currentScript.dataset.urlLogin || '/login/';
 
-    function avisar(mensaje, tipo) {
+    let temporizador = null;
+
+    function avisar(mensaje, tipo, conEnlace) {
         const notifBox = document.getElementById('notif-box');
         const notifMsg = document.getElementById('notif-msg');
+        const notifEnlace = document.getElementById('notif-enlace');
         if (notifMsg) notifMsg.innerText = mensaje;
+        if (notifEnlace) notifEnlace.hidden = !conEnlace;
         if (notifBox) {
             notifBox.className = 'notif show ' + tipo;
-            setTimeout(() => { notifBox.classList.remove('show'); }, 3000);
+            clearTimeout(temporizador);
+            temporizador = setTimeout(() => { notifBox.classList.remove('show'); }, conEnlace ? 4000 : 3000);
         }
     }
 
@@ -33,7 +38,7 @@
             evento.preventDefault();
             enviar(form).then((data) => {
                 if (data.success) {
-                    avisar(data.message, 'success');
+                    avisar(data.message, 'success', true);
                 } else if (data.error === 'not_logged_in') {
                     irAlLogin();
                 } else {

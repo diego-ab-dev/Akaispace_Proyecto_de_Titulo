@@ -272,9 +272,8 @@ h1 {
 
 .admin-response-box {
     background-color: #f0f8ff;
-    border-left: 4px solid #4e84a8;
     padding: 15px;
-    border-radius: 0 4px 4px 0;
+    border-radius: 8px;
 }
 
 .empty-response-box {

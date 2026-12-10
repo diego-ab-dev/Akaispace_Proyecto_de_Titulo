@@ -4,6 +4,7 @@
 {% block title %}Portada{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'styles/styles_admin/estados_solicitud.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_admin/styles_portada.css' %}">
 {% endblock %}
 
@@ -65,18 +66,19 @@
                     {% if destacado.etiqueta %}<span class="portada-item__etiqueta">{{ destacado.etiqueta }}</span>{% endif %}
                 </div>
                 <div class="portada-item__orden" title="Orden">#{{ destacado.orden }}</div>
-                <span class="portada-estado {% if destacado.activo %}portada-estado--activo{% else %}portada-estado--inactivo{% endif %}">
+                <span class="portada-estado estado-solicitud {% if destacado.activo %}estado-solicitud--visible{% else %}estado-solicitud--oculto{% endif %}">
                     {{ destacado.activo|yesno:"Visible,Oculto" }}
                 </span>
                 <div class="portada-item__acciones">
-                    <a href="{% url 'editar_destacado' destacado.id %}" class="btn-portada">Editar</a>
+                    <a href="{% url 'editar_destacado' destacado.id %}" class="btn-accion btn-accion--editar"><i class='bx bx-pencil' aria-hidden="true"></i> Editar</a>
                     <form method="post" action="{% url 'cambiar_estado_destacado' destacado.id %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn-portada">{{ destacado.activo|yesno:"Ocultar,Mostrar" }}</button>
+                        <button type="submit" class="btn-accion btn-accion--oscuro"><i class='bx {{ destacado.activo|yesno:"bx-hide,bx-show" }}' aria-hidden="true"></i> {{ destacado.activo|yesno:"Ocultar,Mostrar" }}</button>
                     </form>
-                    <button type="button" class="btn-portada btn-portada--peligro"
+                    <button type="button" class="btn-accion btn-accion--eliminar"
+                            title="Eliminar" aria-label="Eliminar {{ destacado.titulo }}"
                             data-url="{% url 'eliminar_destacado' destacado.id %}" data-titulo="{{ destacado.titulo }}"
-                            onclick="confirmarEliminacion(this)">Eliminar</button>
+                            onclick="confirmarEliminacion(this)"><i class='bx bx-trash' aria-hidden="true"></i></button>
                 </div>
             </li>
             {% endfor %}

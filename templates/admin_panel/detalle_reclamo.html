@@ -6,115 +6,100 @@
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css">
 <link rel="stylesheet" href="{% static 'styles/styles_admin/estados_solicitud.css' %}">
-<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_detalle_reclamo.css' %}">
+<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_detalle_panel.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="main-container">
 
-        <div class="page-header row align-items-center gy-2 mb-4">
-
-            <div class="col-12 col-md-3 text-start">
-                <a href="{% url 'admin_reclamos' %}" class="btn-back mb-0">
-                    <i class='bx bx-arrow-back'></i> Volver Atrás
-                </a>
-            </div>
-
-            <div class="col-12 col-md-6 text-center">
-                <h1 class="h3 fw-bold text-dark m-0">Detalle Reclamo #{{ reclamo.id }}</h1>
-            </div>
-
-            <div class="col-md-3 d-none d-md-block"></div>
-
+    <div class="page-header row align-items-center gy-2 mb-4">
+        <div class="col-12 col-md-3 text-start">
+            <a href="{% url 'admin_reclamos' %}" class="btn-back">
+                <i class='bx bx-arrow-back'></i> Volver Atrás
+            </a>
         </div>
-
-        <div class="row g-4"> <div class="col-lg-6">
-                <div class="detail-card">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <div>
-                            <span class="estado-solicitud estado-solicitud--{{ reclamo.estado|slugify }} estado-solicitud--grande">
-                                {{ reclamo.estado }}
-                            </span>
-                        </div>
-                        <span class="text-muted small">
-                            <i class="far fa-calendar-alt"></i> {{ reclamo.fecha|date:"d/m/Y H:i" }}
-                        </span>
-                    </div>
-
-                    <div class="user-info-box mb-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="avatar-circle flex-shrink-0">
-                                <i class='bx bx-user'></i>
-                            </div>
-                            <div class="min-w-0">
-                                {% if reclamo.usuario %}
-                                <h6 class="m-0 fw-bold texto-largo">{{ reclamo.usuario.nombre }}</h6>
-                                {% if not reclamo.usuario.is_deleted %}
-                                <small class="text-muted texto-largo d-block">{{ reclamo.usuario.email }}</small>
-                                {% endif %}
-                                {% else %}
-                                <h6 class="m-0 fw-bold texto-largo">{{ reclamo.nombre_contacto }}</h6>
-                                <small class="text-muted texto-largo d-block">{{ reclamo.contacto }} · {{ reclamo.get_canal_display }}</small>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% if reclamo.usuario.is_deleted %}
-                        <div class="mt-2">{% include "partials/aviso_cuenta_eliminada.html" with usuario=reclamo.usuario %}</div>
-                        {% endif %}
-                    </div>
-
-                    {% if reclamo.venta %}
-                    <div class="mb-4">
-                        <a href="{% url 'detalle_venta' reclamo.venta.id %}" class="btn-ver-compra" title="Ver detalle de venta #{{ reclamo.venta.id }}">
-                            <i class="fas fa-receipt me-2"></i> Venta asociada #{{ reclamo.venta.id }} - ${{ reclamo.venta.total|formato_chileno }}
-                        </a>
-                    </div>
-                    {% endif %}
-
-                    <div class="mb-2">
-                        <label class="label-bold">Asunto:</label>
-                        <p class="text-asunto fw-bold" style="color: #4e84a8;">{{ reclamo.asunto }}</p>
-                    </div>
-
-                    <div>
-                        <label class="label-bold">Descripción:</label>
-                        <div class="text-content">
-                            {{ reclamo.descripcion|linebreaksbr }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="detail-card h-100 d-flex flex-column">
-                    <div class="mb-3 border-bottom pb-2">
-                        <span class="label-bold d-flex align-items-center gap-2">
-                            <i class='bx fs-4'></i> Respuesta Administración
-                        </span>
-                    </div>
-
-                    {% if reclamo.respuesta %}
-                        <div class="text-content response-bg flex-grow-1">
-                            {{ reclamo.respuesta|linebreaksbr }}
-                        </div>
-
-                        <div class="mt-3 d-flex justify-content-between align-items-end"
-                            <span class="text-muted small">
-                                <i class="fas fa-check-double text-success"></i> Enviado: {{ reclamo.fecha_respuesta|date:"d/m/Y H:i" }}
-                            </span>
-                        </div>
-                    {% else %}
-                        <div class="empty-response-box flex-grow-1 d-flex flex-column justify-content-center align-items-center text-muted">
-                            <i class='bx bx-time-five fs-1 mb-2'></i>
-                            <p>Este reclamo aún no tiene respuesta registrada.</p>
-                            <a href="{% url 'responder_reclamo' reclamo.id %}" class="btn btn-primary btn-sm rounded-3 mt-3">
-                                Responder ahora
-                            </a>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-
+        <div class="col-12 col-md-6 text-center">
+            <h1 class="h3 fw-bold m-0">Detalle Reclamo #{{ reclamo.id }}</h1>
         </div>
+        <div class="col-md-3 d-none d-md-block"></div>
     </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+            <section class="detail-card">
+                <h2 class="detail-card__titulo">Reclamo</h2>
+
+                <div class="dato">
+                    <span class="dato__etiqueta">Estado</span>
+                    <span class="dato__valor">
+                        <span class="estado-solicitud estado-solicitud--{{ reclamo.estado|slugify }}">{{ reclamo.estado }}</span>
+                    </span>
+                </div>
+                <div class="dato">
+                    <span class="dato__etiqueta">Fecha</span>
+                    <span class="dato__valor">{{ reclamo.fecha|date:"d/m/Y H:i" }}</span>
+                </div>
+                {% if reclamo.usuario %}
+                <div class="dato">
+                    <span class="dato__etiqueta">Cliente</span>
+                    <span class="dato__valor texto-largo">{{ reclamo.usuario.nombre }}</span>
+                </div>
+                {% if reclamo.usuario.is_deleted %}
+                <div class="my-2">{% include "partials/aviso_cuenta_eliminada.html" with usuario=reclamo.usuario %}</div>
+                {% else %}
+                <div class="dato">
+                    <span class="dato__etiqueta">Correo</span>
+                    <span class="dato__valor texto-largo">{{ reclamo.usuario.email }}</span>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="dato">
+                    <span class="dato__etiqueta">Cliente</span>
+                    <span class="dato__valor texto-largo">{{ reclamo.nombre_contacto }}</span>
+                </div>
+                <div class="dato">
+                    <span class="dato__etiqueta">Contacto</span>
+                    <span class="dato__valor texto-largo">{{ reclamo.contacto }} · {{ reclamo.get_canal_display }}</span>
+                </div>
+                {% endif %}
+                {% if reclamo.venta %}
+                <div class="dato">
+                    <span class="dato__etiqueta">Venta</span>
+                    <span class="dato__valor">
+                        <a href="{% url 'detalle_venta' reclamo.venta.id %}">#{{ reclamo.venta.id }} · ${{ reclamo.venta.total|formato_chileno }}</a>
+                    </span>
+                </div>
+                {% endif %}
+
+                <div class="seccion">
+                    <span class="seccion__titulo">Asunto</span>
+                    <p class="fw-bold mb-0 texto-largo">{{ reclamo.asunto }}</p>
+                </div>
+
+                <div class="seccion">
+                    <span class="seccion__titulo">Descripción</span>
+                    <div class="texto-bloque">{{ reclamo.descripcion|linebreaksbr }}</div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-6">
+            <section class="detail-card">
+                <h2 class="detail-card__titulo">Respuesta</h2>
+
+                {% if reclamo.respuesta %}
+                    <div class="texto-bloque">{{ reclamo.respuesta|linebreaksbr }}</div>
+                    <p class="texto-tenue mt-3 mb-0">Enviada el {{ reclamo.fecha_respuesta|date:"d/m/Y H:i" }}</p>
+                {% else %}
+                    <div class="sin-respuesta">
+                        <p>Este reclamo aún no tiene respuesta registrada.</p>
+                        <a href="{% url 'responder_reclamo' reclamo.id %}" class="boton-detalle">Responder ahora</a>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+
+    </div>
+</div>
 {% endblock %}
