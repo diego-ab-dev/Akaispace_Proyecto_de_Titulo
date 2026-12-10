@@ -1036,6 +1036,31 @@ a:hover {
   }
 }
 
+/* Fila de producto desde 576px */
+@media (min-width: 576px) {
+  .products-scroll-container .main {
+    display: grid !important;
+    grid-template-columns: auto 56px minmax(0, 1fr) auto auto 24px;
+    grid-template-areas: "chk img nombre cantidad precio quitar";
+    column-gap: 12px;
+    align-items: center;
+  }
+  .products-scroll-container .main > div,
+  .products-scroll-container .main > a {
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+  .main > .col-check { grid-area: chk; }
+  .main > .col-img { grid-area: img; }
+  .main > .col-img img { width: 56px; height: 56px; }
+  .main > .col-nombre { grid-area: nombre; min-width: 0; }
+  .main > .col-cantidad { grid-area: cantidad; }
+  .main > .col-cantidad form { padding: 0; }
+  .main > .col-precio { grid-area: precio; text-align: right; white-space: nowrap; }
+  .main > .btn-eliminar-item { grid-area: quitar; margin: 0; }
+}
+
 .modal-content-envio {
   width: min(350px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);

@@ -39,7 +39,6 @@ body {
 .product-highlight-box {
     background-color: #ebf2f7; 
     border: 1px solid #cce4ff;
-    border-left: 5px solid #4E84A8; 
     padding: 15px;
     border-radius: 6px;
     margin-bottom: 20px;
@@ -82,7 +81,6 @@ body {
     padding: 8px 12px;
     border-radius: 4px;
     margin-top: 5px;
-    border-left: 3px solid #ddd;
     word-wrap: break-word;       
     overflow-wrap: break-word;   
     word-break: break-word;     

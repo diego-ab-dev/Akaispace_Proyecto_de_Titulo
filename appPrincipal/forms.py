@@ -6,6 +6,8 @@ from django.core import validators
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
+from django.db.models import F
 from django.template import loader
 from .constants import REGIONES, REGIONES_CIUDADES
 from .correos import responder_a
@@ -730,6 +732,18 @@ class DestacadoForm(forms.ModelForm):
             if self.instance.supera_maximo_visibles():
                 self.add_error('activo', mensaje_maximo_visibles(seccion))
         return cleaned_data
+
+    def save(self, commit=True):
+        destacado = super().save(commit=False)
+        if not commit:
+            return destacado
+        with transaction.atomic():
+            otros = Destacado.objects.filter(seccion=destacado.seccion).exclude(pk=destacado.pk)
+            if otros.filter(orden=destacado.orden).exists():
+                otros.filter(orden__gte=destacado.orden).update(orden=F('orden') + 1)
+            destacado.save()
+            self.save_m2m()
+        return destacado
 
 
 def mensaje_maximo_visibles(seccion):

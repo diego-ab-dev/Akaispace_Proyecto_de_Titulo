@@ -28,6 +28,14 @@
     color: #1e7b45;
 }
 
+.estado-solicitud--visible {
+    color: #1e7b45;
+}
+
+.estado-solicitud--oculto {
+    color: #8a909b;
+}
+
 .estado-solicitud--recibida {
     color: #2e6f9e;
 }

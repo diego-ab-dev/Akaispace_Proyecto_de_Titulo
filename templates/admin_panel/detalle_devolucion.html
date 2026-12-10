@@ -6,26 +6,22 @@
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css">
 <link rel="stylesheet" href="{% static 'styles/styles_admin/estados_solicitud.css' %}">
-<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_detalle_devolucion.css' %}">
+<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_detalle_panel.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="main-container">
 
     <div class="page-header row align-items-center gy-2 mb-4">
-
         <div class="col-12 col-md-3 text-start">
-            <a href="{% url 'admin_devoluciones' %}" class="btn-back mb-0">
+            <a href="{% url 'admin_devoluciones' %}" class="btn-back">
                 <i class='bx bx-arrow-back'></i> Volver Atrás
             </a>
         </div>
-
         <div class="col-12 col-md-6 text-center">
-            <h1 class="h3 fw-bold text-dark m-0">Solicitud de Devolución #{{ devolucion.id }}</h1>
+            <h1 class="h3 fw-bold m-0">Solicitud de Devolución #{{ devolucion.id }}</h1>
         </div>
-
         <div class="col-md-3 d-none d-md-block"></div>
-
     </div>
 
     {% for message in messages %}
@@ -38,177 +34,162 @@
     <div class="row g-4">
 
         <div class="col-lg-6">
-            <div class="detail-card">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                        <span class="estado-solicitud estado-solicitud--{{ devolucion.estado|slugify }} estado-solicitud--grande">
-                            {{ devolucion.estado }}
-                        </span>
-                    </div>
-                    <span class="text-muted small">
-                        <i class="far fa-calendar-alt"></i> {{ devolucion.fecha_solicitud|date:"d/m/Y H:i" }}
+            <section class="detail-card">
+                <h2 class="detail-card__titulo">Solicitud</h2>
+
+                <div class="dato">
+                    <span class="dato__etiqueta">Estado</span>
+                    <span class="dato__valor">
+                        <span class="estado-solicitud estado-solicitud--{{ devolucion.estado|slugify }}">{{ devolucion.estado }}</span>
                     </span>
                 </div>
-
-                <div class="user-info-box mb-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="avatar-circle flex-shrink-0">
-                            <i class='bx bx-user'></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h6 class="m-0 fw-bold texto-largo">{{ devolucion.usuario.nombre }}</h6>
-                            {% if not devolucion.usuario.is_deleted %}
-                            <small class="text-muted texto-largo d-block">{{ devolucion.usuario.email }}</small>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% if devolucion.usuario.is_deleted %}
-                    <div class="mt-2">{% include "partials/aviso_cuenta_eliminada.html" with usuario=devolucion.usuario %}</div>
-                    {% endif %}
+                <div class="dato">
+                    <span class="dato__etiqueta">Fecha</span>
+                    <span class="dato__valor">{{ devolucion.fecha_solicitud|date:"d/m/Y H:i" }}</span>
                 </div>
-
-                <div class="mb-3">
-                    <label class="label-bold">Producto a Devolver:</label>
-                    <div class="p-3 border rounded bg-light d-flex align-items-center gap-3">
-                        <img src="{{ devolucion.producto.imagen_principal.url }}" class="producto-miniatura" alt="Imagen producto">
-                        <div>
-                            <strong class="d-block admin-devolucion-title" title="{{ devolucion.producto.nombre }}">
-                                {{ devolucion.producto.nombre }}
-                            </strong>
-                            <small class="text-muted">ID Producto: {{ devolucion.producto.id }} | Cantidad: {{ devolucion.cantidad }}</small>
-                        </div>
-                    </div>
+                <div class="dato">
+                    <span class="dato__etiqueta">Cliente</span>
+                    <span class="dato__valor texto-largo">{{ devolucion.usuario.nombre }}</span>
                 </div>
-
+                {% if devolucion.usuario.is_deleted %}
+                <div class="my-2">{% include "partials/aviso_cuenta_eliminada.html" with usuario=devolucion.usuario %}</div>
+                {% else %}
+                <div class="dato">
+                    <span class="dato__etiqueta">Correo</span>
+                    <span class="dato__valor texto-largo">{{ devolucion.usuario.email }}</span>
+                </div>
+                {% endif %}
                 {% if devolucion.venta %}
-                <div class="mb-4">
-                    <a href="{% url 'detalle_venta' devolucion.venta.id %}" class="btn-ver-compra" title="Ver detalle de venta #{{ devolucion.venta.id }}">
-                        <i class="fas fa-receipt me-2"></i> Venta asociada #{{ devolucion.venta.id }} - ${{ devolucion.venta.total|formato_chileno }}
-                    </a>
-                    <div class="small text-muted mt-2">
-                        <div><i class="fas fa-shopping-bag me-1"></i> Comprado el: {{ devolucion.venta.fecha|date:"d/m/Y H:i" }}</div>
-                        <div><i class="fas fa-truck me-1"></i> Entregado el:
-                            {% if devolucion.venta.datos_envio.fecha_entrega %}{{ devolucion.venta.datos_envio.fecha_entrega|date:"d/m/Y H:i" }}{% else %}sin registro{% endif %}
-                        </div>
-                    </div>
+                <div class="dato">
+                    <span class="dato__etiqueta">Venta</span>
+                    <span class="dato__valor">
+                        <a href="{% url 'detalle_venta' devolucion.venta.id %}">#{{ devolucion.venta.id }} · ${{ devolucion.venta.total|formato_chileno }}</a>
+                    </span>
+                </div>
+                <div class="dato">
+                    <span class="dato__etiqueta">Comprado el</span>
+                    <span class="dato__valor">{{ devolucion.venta.fecha|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="dato">
+                    <span class="dato__etiqueta">Entregado el</span>
+                    <span class="dato__valor">{% if devolucion.venta.datos_envio.fecha_entrega %}{{ devolucion.venta.datos_envio.fecha_entrega|date:"d/m/Y H:i" }}{% else %}Sin registro{% endif %}</span>
                 </div>
                 {% endif %}
 
-                <div class="mb-3">
-                    <label class="label-bold">Motivo de la devolución:</label>
-                    <div class="text-content">
-                        {{ devolucion.motivo|linebreaksbr }}
+                <div class="seccion">
+                    <span class="seccion__titulo">Producto a devolver</span>
+                    <div class="producto-fila">
+                        <img src="{{ devolucion.producto.imagen_principal.url }}" class="producto-miniatura" alt="">
+                        <div class="producto-fila__info">
+                            <span class="producto-fila__nombre" title="{{ devolucion.producto.nombre }}">{{ devolucion.producto.nombre }}</span>
+                            <span class="producto-fila__extra">Cantidad: {{ devolucion.cantidad }}</span>
+                        </div>
                     </div>
+                </div>
+
+                <div class="seccion">
+                    <span class="seccion__titulo">Motivo</span>
+                    <div class="texto-bloque">{{ devolucion.motivo|linebreaksbr }}</div>
                 </div>
 
                 {% with fotos=devolucion.imagenes.all %}
                 {% if fotos %}
-                <div class="mt-4 border-top pt-3">
-                    <label class="label-bold mb-3"><i class="far fa-images me-2"></i>Evidencia Adjunta:</label>
-                    <div class="evidence-gallery d-flex gap-2 flex-wrap">
+                <div class="seccion">
+                    <span class="seccion__titulo">Evidencia adjunta</span>
+                    <div class="evidencia">
                         {% for foto in fotos %}
-                            <div class="thumb-box">
-                                <img src="{{ foto.imagen.url }}" onclick="abrirModal(this.src)" alt="Evidencia {{ forloop.counter }}">
-                            </div>
+                        <button type="button" class="thumb-box" onclick="abrirModal('{{ foto.imagen.url }}')" aria-label="Ver evidencia {{ forloop.counter }}">
+                            <img src="{{ foto.imagen.url }}" alt="Evidencia {{ forloop.counter }}">
+                        </button>
                         {% endfor %}
                     </div>
                 </div>
                 {% endif %}
                 {% endwith %}
-
-            </div>
+            </section>
         </div>
 
         <div class="col-lg-6">
-            <div class="detail-card h-100 d-flex flex-column">
-                <div class="mb-3 border-bottom pb-2">
-                    <span class="label-bold d-flex align-items-center gap-2">
-                        <i class='bx bx-gavel fs-4'></i> Resolución Administración
-                    </span>
-                </div>
+            <section class="detail-card">
+                <h2 class="detail-card__titulo">Resolución</h2>
 
                 {% if devolucion.estado != 'Pendiente' %}
-                    <div class="alert {% if devolucion.estado == 'Rechazada' %}alert-danger{% else %}alert-success{% endif %} mb-3">
-                        <strong>Decisión: {% if devolucion.estado == 'Rechazada' %}Rechazada{% else %}Aprobada{% endif %}</strong>
-                        {% if devolucion.estado == 'Recibida' %}· producto recibido y stock repuesto{% endif %}
+                    <div class="dato">
+                        <span class="dato__etiqueta">Decisión</span>
+                        <span class="dato__valor">
+                            {% if devolucion.estado == 'Rechazada' %}Rechazada{% else %}Aprobada{% endif %}{% if devolucion.estado == 'Recibida' %} · producto recibido y stock repuesto{% endif %}
+                        </span>
+                    </div>
+                    <div class="dato">
+                        <span class="dato__etiqueta">Resuelto el</span>
+                        <span class="dato__valor">{{ devolucion.fecha_resolucion|date:"d/m/Y H:i" }}</span>
                     </div>
 
-                    <label class="label-bold">Comentarios de resolución:</label>
-                    <div class="text-content response-bg flex-grow-1">
-                        {{ devolucion.respuesta_admin|default:"Sin comentarios adicionales."|linebreaksbr }}
+                    <div class="seccion">
+                        <span class="seccion__titulo">Comentarios</span>
+                        <div class="texto-bloque">{{ devolucion.respuesta_admin|default:"Sin comentarios adicionales."|linebreaksbr }}</div>
                     </div>
 
                     {% if estado_reembolso == 'realizado' %}
-                    <div class="alert alert-success mt-3 mb-0 small">
+                    <div class="nota">
                         Reembolso en Webpay: <strong>${{ devolucion.monto_reembolso|formato_chileno }}</strong>
                         el {{ devolucion.fecha_reembolso|date:"d/m/Y H:i" }}.
                     </div>
                     {% elif estado_reembolso == 'pendiente_manual' %}
-                    <div class="alert alert-warning mt-3 mb-0 small">
+                    <div class="nota nota--aviso">
                         <strong>Reembolso pendiente:</strong> no se hizo en Webpay. Hazlo a mano en el portal de Transbank y anótalo aquí.
-                        <form method="post" action="{% url 'registrar_reembolso_manual' devolucion.id %}" class="d-flex flex-wrap align-items-end gap-2 mt-2"
+                        <form method="post" action="{% url 'registrar_reembolso_manual' devolucion.id %}" class="d-flex flex-wrap align-items-end gap-2"
                               onsubmit="return confirm('¿Registrar el reembolso manual? No se llamará a Transbank.');">
                             {% csrf_token %}
                             <div>
-                                <label for="monto_manual" class="form-label mb-1">Monto reembolsado (máximo ${{ reembolso_pendiente.saldo|formato_chileno }})</label>
+                                <label for="monto_manual" class="form-label small mb-1">Monto reembolsado (máximo ${{ reembolso_pendiente.saldo|formato_chileno }})</label>
                                 <input type="number" id="monto_manual" name="monto" class="form-control form-control-sm"
                                        min="1" max="{{ reembolso_pendiente.saldo }}" step="1" value="{{ reembolso_pendiente.monto }}" required>
                             </div>
-                            <button type="submit" class="btn btn-warning btn-sm">Registrar reembolso manual</button>
+                            <button type="submit" class="boton-detalle">Registrar reembolso manual</button>
                         </form>
                     </div>
                     {% endif %}
 
                     {% if devolucion.estado == 'Aprobada' %}
-                    <div class="alert alert-info mt-3 mb-0 small">
+                    <div class="nota">
                         Esperando que el cliente entregue o envíe el producto. Cuando lo recibas e inspecciones,
                         registra la recepción: se repondrá el stock{% if devolucion.venta.canal == 'web' %} y se pedirá el reembolso en Webpay{% endif %}.
-                        <form method="post" action="{% url 'registrar_recepcion_devolucion' devolucion.id %}" class="mt-2"
+                        <form method="post" action="{% url 'registrar_recepcion_devolucion' devolucion.id %}"
                               onsubmit="return confirm('¿Confirmas que recibiste e inspeccionaste el producto?');">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-primary btn-sm">Registrar recepción</button>
+                            <button type="submit" class="boton-detalle">Registrar recepción</button>
                         </form>
                     </div>
                     {% endif %}
-
-                    <div class="mt-3 d-flex justify-content-between align-items-end">
-                        <span class="text-muted small">
-                            <i class="fas text-success"></i> Resuelto el: {{ devolucion.fecha_resolucion|date:"d/m/Y H:i" }}
-                        </span>
-                    </div>
                 {% else %}
-                    <div class="empty-response-box flex-grow-1 d-flex flex-column justify-content-center align-items-center text-muted">
-                        <i class='bx bx-time-five fs-1 mb-2'></i>
+                    <div class="sin-respuesta">
                         <p>Esta solicitud está pendiente de revisión.</p>
-                        <a href="{% url 'responder_devolucion' devolucion.id %}" class="btn btn-primary btn-sm rounded-3 mt-3">
-                            Resolver Solicitud
-                        </a>
+                        <a href="{% url 'responder_devolucion' devolucion.id %}" class="boton-detalle">Resolver solicitud</a>
                     </div>
                 {% endif %}
-            </div>
+            </section>
         </div>
 
     </div>
 </div>
 
-<div id="adminImageModal" class="image-modal">
-    <span class="close-btn" onclick="cerrarModal()">&times;</span>
-    <img class="modal-content" id="imgExpanded">
+<div id="adminImageModal" class="image-modal" role="dialog" aria-label="Evidencia ampliada">
+    <button type="button" class="close-btn" onclick="cerrarModal()" aria-label="Cerrar">&times;</button>
+    <img id="imgExpanded" alt="Evidencia ampliada">
 </div>
 
 <script>
     function abrirModal(src) {
-        const modal = document.getElementById("adminImageModal");
-        const modalImg = document.getElementById("imgExpanded");
-        modal.style.display = "flex";
-        modalImg.src = src;
+        document.getElementById("imgExpanded").src = src;
+        document.getElementById("adminImageModal").style.display = "flex";
     }
 
     function cerrarModal() {
         document.getElementById("adminImageModal").style.display = "none";
     }
 
-    document.getElementById("adminImageModal").addEventListener("click", function(e) {
+    document.getElementById("adminImageModal").addEventListener("click", function (e) {
         if (e.target === this) cerrarModal();
     });
 </script>

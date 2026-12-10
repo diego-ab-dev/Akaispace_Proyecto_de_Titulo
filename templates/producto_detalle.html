@@ -4,6 +4,7 @@
 {% block title %}{{ producto.nombre }} - Detalles{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'styles/styles_aviso_tienda.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_prod_detalle.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_tarjetas_productos.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_compartir.css' %}">
@@ -19,8 +20,9 @@
 {% endblock %}
 
 {% block content %}
-    <div id="notif-box" class="notif {{ request.GET.type }}">
+    <div id="notif-box" class="notif {{ request.GET.type }}" role="status" aria-live="polite">
         <span id="notif-msg">{{ request.GET.notif }}</span>
+        <a id="notif-enlace" href="{% url 'ver_carrito' %}" hidden>Ver carrito <span aria-hidden="true">&rarr;</span></a>
     </div>
 
 <!-- Detalle del producto -->
@@ -412,6 +414,8 @@
             const datos = { title: compartir.dataset.titulo, text: compartir.dataset.texto, url: compartir.dataset.url };
             const avisar = function (mensaje, tipo) {
                 if (!notifBox || !notifMsg) return;
+                const notifEnlace = document.getElementById('notif-enlace');
+                if (notifEnlace) notifEnlace.hidden = true;
                 notifMsg.innerText = mensaje;
                 notifBox.className = 'notif show ' + tipo;
                 setTimeout(() => { notifBox.classList.remove('show'); }, 3000);

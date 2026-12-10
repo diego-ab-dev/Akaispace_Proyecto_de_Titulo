@@ -4,56 +4,21 @@
 {% block title %}Resultados para "{{ query }}"{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'styles/styles_aviso_tienda.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_paginacion.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_catalogo_comun.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_busqueda.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_filtros_catalogo.css' %}">
 <link rel="stylesheet" href="{% static 'styles/styles_tarjetas_catalogo.css' %}">
 <script src="{% static 'js/filtros_catalogo.js' %}" defer></script>
-<style>
-      #notif-box {
-          position: fixed;
-          top: 20px;
-          right: 20px;
-          padding: 15px 25px;
-          border-radius: 8px;
-          font-weight: bold;
-          color: white;
-          opacity: 0;
-          visibility: hidden;
-          transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease;
-          z-index: 99999;
-          transform: translateY(-20px);
-      }
-
-      #notif-box.success {
-          background-color: #28a745;
-          box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
-      }
-
-      #notif-box.error {
-          background-color: #dc3545; 
-          box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
-      }
-
-      #notif-box.show {
-          opacity: 1;
-          visibility: visible;
-          transform: translateY(0);
-      }
-
-      #notif-box.favorite {
-          background-color: #e83e8c; 
-          box-shadow: 0 4px 15px rgba(232, 62, 140, 0.4);
-      }
-    </style>
 <script src="{% static 'js/catalogo_acciones.js' %}" data-url-login="{% url 'login' %}" defer></script>
 {% endblock %}
 
 {% block content %}
 
-    <div id="notif-box" class="notif {{ request.GET.type }}">
+    <div id="notif-box" class="notif {{ request.GET.type }}" role="status" aria-live="polite">
         <span id="notif-msg">{{ request.GET.notif }}</span>
+        <a id="notif-enlace" href="{% url 'ver_carrito' %}" hidden>Ver carrito <span aria-hidden="true">&rarr;</span></a>
     </div>
 
         <section class="section-products">

@@ -4,51 +4,106 @@
 {% block title %}Compras{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_reportes.css' %}">
+<link rel="stylesheet" href="{% static 'styles/styles_admin/estados_solicitud.css' %}">
+<link rel="stylesheet" href="{% static 'styles/styles_admin/styles_devolucion.css' %}">
+{% endblock %}
+
+{% block encabezado %}
+<h1>Compras a proveedores</h1>
 {% endblock %}
 
 {% block content %}
-<div class="informe">
-    <header class="informe-cabecera">
-        <div>
-            <h1>Compras</h1>
-            <p>Mercadería comprada a proveedores. Al recibirla se suma al stock y actualiza el costo de cada producto.</p>
-        </div>
-        <div class="informe-acciones">
-            <a href="{% url 'admin_reportes' %}?vista=compras" class="boton"><i class='bx bx-bar-chart-alt-2' aria-hidden="true"></i>Reporte de compras</a>
-            <a href="{% url 'registrar_compra' %}" class="boton boton--primario"><i class='bx bx-plus' aria-hidden="true"></i>Registrar compra</a>
-        </div>
-    </header>
-
+<div class="height-100 p-4">
     {% for message in messages %}
-    <p class="informe-mensaje{% if message.tags != 'success' %} informe-mensaje--error{% endif %}">{{ message }}</p>
+    <div class="alert alert-{% if message.tags == 'success' %}success{% else %}danger{% endif %} alert-dismissible fade show" role="status">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
     {% endfor %}
 
-    <section class="panel-informe">
-        <form method="get" class="filtro-periodo border-0 p-0 mb-3">
-            <input type="search" name="q" value="{{ request.GET.q }}" class="form-control" style="max-width: 320px"
-                   placeholder="Proveedor o n.º de documento" aria-label="Buscar compra">
-            <select name="estado" class="form-select" style="max-width: 200px" aria-label="Estado">
+    <p class="text-muted mb-3">Mercadería comprada a proveedores. Al recibirla se suma al stock y actualiza el costo de cada producto.</p>
+
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="q" aria-label="Buscar compra" class="form-control"
+                   placeholder="Buscar por proveedor o n.º de documento..." value="{{ request.GET.q }}">
+        </div>
+
+        <div class="col-md-3">
+            <select name="estado" aria-label="Filtrar por estado" class="form-select">
                 <option value="">Todos los estados</option>
                 {% for valor, nombre in estados %}
-                <option value="{{ valor }}"{% if request.GET.estado == valor %} selected{% endif %}>{{ nombre }}</option>
+                <option value="{{ valor }}" {% if request.GET.estado == valor %}selected{% endif %}>{{ nombre }}</option>
                 {% endfor %}
             </select>
-            <button type="submit" class="boton">Filtrar</button>
-            {% if pendientes %}<span class="filtro-periodo__actual">{{ pendientes }} compra{{ pendientes|pluralize }} sin recibir</span>{% endif %}
-        </form>
+        </div>
 
-        {% include "admin_panel/partials/tabla_compras.html" %}
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-buscar w-100">Filtrar</button>
+        </div>
 
-        {% if page_obj.paginator.num_pages > 1 %}
-        <nav class="paginacion" aria-label="Páginas">
-            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-            <div class="paginacion__enlaces">
-                {% if page_obj.has_previous %}<a class="boton" href="?{% param_replace page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
-                {% if page_obj.has_next %}<a class="boton" href="?{% param_replace page=page_obj.next_page_number %}">Siguiente</a>{% endif %}
+        <div class="col-12 d-flex flex-wrap align-items-center gap-2">
+            {% if pendientes %}
+            <span class="estado-solicitud estado-solicitud--pendiente">{{ pendientes }} compra{{ pendientes|pluralize }} sin recibir</span>
+            {% endif %}
+            <div class="d-flex flex-wrap gap-2 ms-auto">
+                <a href="{% url 'admin_reportes' %}?vista=compras" class="btn btn-secondary" style="border-radius: 20px;">
+                    <i class='bx bx-bar-chart-alt-2' aria-hidden="true"></i> Reporte de compras
+                </a>
+                <a href="{% url 'registrar_compra' %}" class="btn btn-responder">
+                    <i class='bx bx-plus' aria-hidden="true"></i> Registrar compra
+                </a>
             </div>
-        </nav>
-        {% endif %}
-    </section>
+        </div>
+    </form>
+
+    {% if compras %}
+    <div class="table-responsive">
+        <table class="tabla-tarjetas">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Proveedor</th>
+                    <th>Documento</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for compra in compras %}
+                <tr>
+                    <td data-label="ID">{{ compra.id }}</td>
+                    <td data-label="Fecha">{{ compra.fecha|date:"d/m/Y" }}</td>
+                    <td data-label="Proveedor">
+                        <span class="admin-devolucion-name" title="{{ compra.proveedor.nombre }}">{{ compra.proveedor.nombre }}</span>
+                    </td>
+                    <td data-label="Documento">{{ compra.numero_documento|default:"—" }}</td>
+                    <td data-label="Total">${{ compra.total|formato_chileno }}</td>
+                    <td data-label="Estado">
+                        <span class="estado-solicitud estado-solicitud--{{ compra.estado }}">{{ compra.get_estado_display }}</span>
+                    </td>
+                    <td class="celda-acciones" data-label="">
+                        <a href="{% url 'detalle_compra' compra.id %}" class="btn-responder btn btn-sm">Ver detalle</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "admin_panel/partials/paginacion.html" %}
+    {% else %}
+    <p class="text-muted text-center my-5">No hay compras registradas.</p>
+    {% endif %}
 </div>
+
+<script>
+    setTimeout(function () {
+        const alerta = document.querySelector('.alert');
+        if (alerta) {
+            bootstrap.Alert.getOrCreateInstance(alerta).close();
+        }
+    }, 3000);
+</script>
 {% endblock %}
