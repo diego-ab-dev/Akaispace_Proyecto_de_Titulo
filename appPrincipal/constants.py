@@ -41,8 +41,8 @@ REGIONES = [
 ]
 
 # Política de privacidad
-POLITICA_PRIVACIDAD_VERSION = '1.2'
-POLITICA_PRIVACIDAD_FECHA = '24 de octubre de 2026'
+POLITICA_PRIVACIDAD_VERSION = '1.3'
+POLITICA_PRIVACIDAD_FECHA = '9 de diciembre de 2026'
 
 # Términos y condiciones
 TERMINOS_VERSION = '1.0'
@@ -55,7 +55,8 @@ RESPONSABLE_DATOS = {
     'domicilio': 'Galería Caupolicán 544, Local 26, Valdivia, Región de Los Ríos, Chile',
     'correo_privacidad': 'akaispacevaldivia@gmail.com',
     'telefono': '+56 9 6156 1944',
-    'proveedor_hosting': 'Amazon Web Services (AWS), con servidores en São Paulo, Brasil',
+    'proveedor_hosting': ('Amazon Web Services (AWS), con servidores en São Paulo, Brasil, y una copia de respaldo en '
+                          'Virginia del Norte, Estados Unidos'),
 }
 
 # Condiciones de compra y retracto
