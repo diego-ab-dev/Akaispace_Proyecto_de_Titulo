@@ -38,6 +38,14 @@
             </p>
             {% endif %}
 
+            <p class="small text-muted mt-3 mb-0">
+                Al pagar aceptas los
+                <a href="{% url 'terminos_condiciones' %}" target="_blank" rel="noopener">Términos y Condiciones</a>
+                vigentes. Tienes 10 días de retracto desde que recibes o retiras tu pedido y garantía legal de 6 meses.
+                Revisa también nuestra
+                <a href="{% url 'politica_privacidad' %}" target="_blank" rel="noopener">Política de Privacidad</a>.
+            </p>
+
             <form method="post" action="{% url 'seleccionar_pago' %}" id="form-pagar">
                 {% csrf_token %}
                 <button type="submit" class="Btn btn-webpay">
