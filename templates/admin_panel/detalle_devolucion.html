@@ -85,6 +85,12 @@
                     <a href="{% url 'detalle_venta' devolucion.venta.id %}" class="btn-ver-compra" title="Ver detalle de venta #{{ devolucion.venta.id }}">
                         <i class="fas fa-receipt me-2"></i> Venta asociada #{{ devolucion.venta.id }} - ${{ devolucion.venta.total|formato_chileno }}
                     </a>
+                    <div class="small text-muted mt-2">
+                        <div><i class="fas fa-shopping-bag me-1"></i> Comprado el: {{ devolucion.venta.fecha|date:"d/m/Y H:i" }}</div>
+                        <div><i class="fas fa-truck me-1"></i> Entregado el:
+                            {% if devolucion.venta.datos_envio.fecha_entrega %}{{ devolucion.venta.datos_envio.fecha_entrega|date:"d/m/Y H:i" }}{% else %}sin registro{% endif %}
+                        </div>
+                    </div>
                 </div>
                 {% endif %}
 

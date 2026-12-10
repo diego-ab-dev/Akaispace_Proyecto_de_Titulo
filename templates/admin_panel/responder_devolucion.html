@@ -76,7 +76,11 @@
                 <hr style="opacity: 0.1; margin: 25px 0;">
 
                 <div class="sale-context">
-                    <p class="mb-1"><strong>Contexto de la Venta (#{{ devolucion.venta.id }}):</strong></p>
+                    <p class="mb-1"><strong>Contexto de la Venta (<a href="{% url 'detalle_venta' devolucion.venta.id %}">#{{ devolucion.venta.id }}</a>):</strong></p>
+                    <p class="small text-muted mb-2">
+                        Comprado el: {{ devolucion.venta.fecha|date:"d/m/Y H:i" }} ·
+                        Entregado el: {% if devolucion.venta.datos_envio.fecha_entrega %}{{ devolucion.venta.datos_envio.fecha_entrega|date:"d/m/Y H:i" }}{% else %}sin registro{% endif %}
+                    </p>
                     <ul class="sale-list">
                         {% for item in devolucion.venta.producto_venta.all %}
                             <li class="{% if item.producto.id == devolucion.producto.id %}highlight-item{% endif %} d-flex align-items-center">

@@ -213,11 +213,13 @@
                         <li><strong>Pasarela de pago</strong> (Transbank, Webpay Plus): para procesar los pagos con tarjeta.</li>
                         <li><strong>Empresas de transporte</strong> ({{ transportistas|join:", " }}): tu nombre, dirección y teléfono, solo para entregar tus pedidos.</li>
                         <li><strong>Proveedor de alojamiento del sitio</strong>: {{ responsable.proveedor_hosting }}, que guarda la información por cuenta nuestra y bajo obligaciones de confidencialidad y seguridad.</li>
+                        <li><strong>Google</strong>: si eliges iniciar sesión con tu cuenta de Google, Google nos entrega tu nombre, tu correo electrónico, tu foto de perfil y un identificador de tu cuenta de Google. No compartimos con Google tus compras ni tu navegación.</li>
                         <li><strong>Autoridades</strong>: cuando una ley o una resolución judicial o administrativa nos lo exija.</li>
                     </ul>
                     <h3>Transferencia internacional</h3>
                     <p>
-                        Los datos del sitio se almacenan en servidores ubicados fuera de Chile, en São Paulo, Brasil. Esto
+                        Los datos del sitio se almacenan en servidores ubicados fuera de Chile, en São Paulo, Brasil, y sus
+                        respaldos se copian a Virginia del Norte, Estados Unidos. Esto
                         constituye una transferencia internacional de datos, que realizamos con un proveedor que aplica
                         estándares reconocidos de seguridad y bajo garantías de protección adecuadas, conforme a la ley chilena.
                         Brasil cuenta además con su propia ley de protección de datos personales (Lei Geral de Proteção de
@@ -320,6 +322,11 @@
                                     <td><code>csrftoken</code></td>
                                     <td>Proteger los formularios frente a solicitudes falsificadas.</td>
                                     <td>1 año.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>messages</code></td>
+                                    <td>Mostrar avisos después de una acción.</td>
+                                    <td>Se borra al mostrarse.</td>
                                 </tr>
                             </tbody>
                         </table>
